@@ -24,5 +24,9 @@
   },
   "overrides": {
     "rollup": "npm:@rollup/wasm-node@^4"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.17",
+    "@neon/env": "^2.1.20"
   }
 }

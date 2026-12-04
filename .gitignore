@@ -4,3 +4,6 @@ dist
 *.log
 web/dist
 server/dist
+.neon
+.env.local
+.env.*.local

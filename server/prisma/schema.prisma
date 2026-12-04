@@ -4,7 +4,10 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  // Neon: DATABASE_URL — пул (-pooler) для запросов приложения,
+  // DATABASE_URL_UNPOOLED — прямое подключение для миграций (prisma migrate).
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 enum GroupMode {

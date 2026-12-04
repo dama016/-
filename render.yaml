@@ -8,7 +8,9 @@ services:
     region: frankfurt   # рядом с базой Neon (AWS Frankfurt)
     healthCheckPath: /api/health
     envVars:
-      - key: DATABASE_URL
+      - key: DATABASE_URL            # Neon, строка с -pooler (запросы приложения)
+        sync: false
+      - key: DATABASE_URL_UNPOOLED   # Neon, строка без -pooler (миграции)
         sync: false
       - key: JWT_SECRET
         generateValue: true
