@@ -108,7 +108,16 @@ export async function groupRoutes(app: FastifyInstance) {
   // Карточка группы. Пары здесь не отдаются никому, включая организатора.
   app.get<{ Params: Params }>("/api/groups/:id", async (req) => {
     const user = await requireUser(req);
-    const m = await requireMember(req.params.id, user.id);
+    let m = await requireMember(req.params.id, user.id);
+    // Дата жеребьёвки наступила, а планировщик ещё не успел — проводим сразу
+    if (m.group.status === "OPEN" && m.group.drawDate <= new Date()) {
+      try {
+        await runDraw(m.groupId);
+        m = await requireMember(req.params.id, user.id);
+      } catch {
+        /* мало людей или исключения — организатору сообщит планировщик */
+      }
+    }
     const g = m.group;
     const isOrganizer = g.organizerId === user.id;
 

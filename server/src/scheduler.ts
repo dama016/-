@@ -51,8 +51,13 @@ export async function deliveryReminders() {
   }
 }
 
+/**
+ * Раз в 10 минут, а не каждую минуту: бесплатная база Neon засыпает после 5 минут
+ * без запросов, и частые проверки съели бы месячный лимит вычислений.
+ * Плюс жеребьёвка по дате проверяется сразу при открытии группы (см. routes/groups.ts).
+ */
 export function startScheduler(log: (m: string) => void) {
-  cron.schedule("* * * * *", async () => {
+  cron.schedule("*/10 * * * *", async () => {
     try {
       await autoDraws(log);
       await deliveryReminders();

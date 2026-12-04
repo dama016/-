@@ -56,7 +56,13 @@ npm run build
 npm start          # применяет миграции и запускает сервер
 ```
 
-Есть `Dockerfile` — подходит для Railway, Render, Fly.io или любого VPS. Переменные окружения — в [.env.example](.env.example).
+Есть `Dockerfile` — подходит для Render, Railway, Fly.io или любого VPS. Переменные окружения — в [.env.example](.env.example).
+
+### Бесплатно: Render + Neon
+
+1. **База — [Neon](https://neon.com)** (бесплатно, без срока действия). Создайте проект и скопируйте строку подключения **без** `-pooler` в адресе (direct connection), с `?sslmode=require`.
+2. **Сервер — [Render](https://render.com)**: New → Blueprint → выберите этот репозиторий (подхватится [render.yaml](render.yaml)). Заполните `DATABASE_URL` (из Neon) и `APP_URL` (адрес вида `https://secret-santa-xxxx.onrender.com`, известен после первого деплоя). `JWT_SECRET` сгенерируется сам.
+3. **Чтобы сервер не засыпал**: бесплатный Render усыпляет сервис после 15 минут без запросов (первое открытие потом грузится около минуты). Добавьте в [cron-job.org](https://cron-job.org) или [UptimeRobot](https://uptimerobot.com) проверку `https://<ваш-адрес>/api/health` каждые 10 минут. Этот адрес не трогает базу, поэтому лимиты Neon не расходуются.
 
 ### Telegram-бот и Mini App
 

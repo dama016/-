@@ -1,0 +1,19 @@
+# Render Blueprint: бесплатный веб-сервис из Dockerfile.
+# База — Neon (бесплатно и без срока), адрес задаётся вручную в DATABASE_URL.
+services:
+  - type: web
+    name: secret-santa
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_URL
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
