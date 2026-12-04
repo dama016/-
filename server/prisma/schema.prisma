@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum GroupMode {
+  SURPRISE // даритель видит только анкету и «что не дарить»
+  HINTS    // + позиции вишлиста без ссылок
+  EXACT    // + ссылки
+}
+
+enum GroupStatus {
+  OPEN  // набор участников
+  DRAWN // жеребьёвка проведена
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String?  @unique
+  passwordHash String?
+  telegramId   String?  @unique
+  name         String
+  avatar       String? // эмодзи-аватар или data URL уменьшенной картинки
+  interests    String[] @default([])
+  vibe         String[] @default([]) // practical | funny | soulful | tasty
+  dontGift     String   @default("")
+  onboarded    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  memberships   Membership[]
+  organized     Group[]        @relation("Organizer")
+  notifications Notification[]
+}
+
+model Group {
+  id             String      @id @default(cuid())
+  name           String
+  budget         Int
+  currency       String      @default("₸")
+  drawDate       DateTime
+  deliveryDate   DateTime
+  inviteCode     String      @unique
+  mode           GroupMode   @default(EXACT)
+  status         GroupStatus @default(OPEN)
+  drawnAt        DateTime?
+  reminderSentAt DateTime?
+  organizerId    String
+  organizer      User        @relation("Organizer", fields: [organizerId], references: [id], onDelete: Cascade)
+  createdAt      DateTime    @default(now())
+
+  members     Membership[]
+  exclusions  Exclusion[]
+  assignments Assignment[]
+}
+
+model Membership {
+  id            String   @id @default(cuid())
+  groupId       String
+  userId        String
+  revealConsent Boolean  @default(true)
+  joinedAt      DateTime @default(now())
+
+  group    Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wishlist WishlistItem[]
+
+  @@unique([groupId, userId])
+}
+
+model WishlistItem {
+  id           String     @id @default(cuid())
+  membershipId String
+  title        String
+  comment      String     @default("")
+  url          String     @default("")
+  createdAt    DateTime   @default(now())
+  membership   Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+}
+
+// Пара, которой нельзя дарить друг другу (в обе стороны)
+model Exclusion {
+  id      String @id @default(cuid())
+  groupId String
+  aUserId String
+  bUserId String
+  group   Group  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, aUserId, bUserId])
+}
+
+// Результат жеребьёвки. Отдаётся по API только дарителю.
+model Assignment {
+  id         String    @id @default(cuid())
+  groupId    String
+  giverId    String
+  receiverId String
+  boughtAt   DateTime?
+  receivedAt DateTime?
+  group      Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  messages   Message[]
+
+  @@unique([groupId, giverId])
+  @@unique([groupId, receiverId])
+}
+
+// Сообщение анонимного чата. Отправитель хранится только как направление,
+// id пользователя в сообщении нет.
+model Message {
+  id           String     @id @default(cuid())
+  assignmentId String
+  fromGiver    Boolean
+  text         String
+  createdAt    DateTime   @default(now())
+  readAt       DateTime?
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
+  @@index([assignmentId, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  text      String
+  link      String    @default("")
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}

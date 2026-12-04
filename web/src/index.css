@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-display: "Unbounded", "Manrope", sans-serif;
+
+  --color-night: #0b1530;
+  --color-night-2: #12214a;
+  --color-night-3: #1b2f63;
+  --color-snow: #eef3ff;
+  --color-mist: #9fb0d6;
+  --color-berry: #ff5a66;
+  --color-berry-dark: #e2414e;
+  --color-gold: #ffd166;
+  --color-pine: #34c48b;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--color-snow);
+  background:
+    radial-gradient(1200px 600px at 80% -10%, #2a3f86 0%, transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, #1d2c63 0%, transparent 55%),
+    linear-gradient(180deg, #0b1530 0%, #0e1a3b 60%, #101f45 100%);
+  background-attachment: fixed;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Падающий снег: два слоя точек с разной скоростью */
+.snow,
+.snow::after {
+  position: fixed;
+  inset: -200px 0 0 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 140px 80px, #ffffffcc 50%, transparent 51%),
+    radial-gradient(3px 3px at 90px 170px, #ffffffaa 50%, transparent 51%),
+    radial-gradient(2px 2px at 210px 120px, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 260px 220px, #ffffffbb 50%, transparent 51%);
+  background-size: 300px 260px;
+  animation: snow 18s linear infinite;
+  opacity: 0.55;
+  z-index: 0;
+}
+.snow::after {
+  content: "";
+  inset: 0;
+  background-size: 200px 200px;
+  animation-duration: 11s;
+  opacity: 0.6;
+}
+@keyframes snow {
+  from { transform: translateY(0); }
+  to { transform: translateY(260px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow, .snow::after { animation: none; }
+}
+
+.glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.input {
+  width: 100%;
+  border-radius: 14px;
+  background: rgba(8, 16, 40, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 12px 14px;
+  color: var(--color-snow);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input::placeholder { color: #6f80a8; }
+.input:focus {
+  border-color: var(--color-gold);
+  box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.2);
+}
+input[type="date"].input::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.7; }
+
+.fade-in { animation: fadeIn 0.35s ease both; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Карточка раскрытия переворачивается */
+.flip { perspective: 900px; }
+.flip-inner {
+  position: relative;
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-style: preserve-3d;
+}
+.flip.open .flip-inner { transform: rotateY(180deg); }
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-back { transform: rotateY(180deg); }
+
+.wiggle:hover { animation: wiggle 0.5s ease; }
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-4deg); }
+  75% { transform: rotate(4deg); }
+}
